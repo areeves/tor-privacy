@@ -119,3 +119,11 @@ Must be treated as first-class deliverables, not afterthoughts.
 - Explicit residual risks
 - How to rotate keys / revoke clients
 - How to run and verify the system
+
+## 10. Python Version and Tooling
+
+**Status:** Decided 2026-12-31: **Python 3.14, uv with a committed `uv.lock`, ruff and pytest**
+
+- Python 3.14 rather than the newer 3.15.
+- Direct dependencies are pinned in `pyproject.toml`; `uv.lock` pins the full dependency set.
+- ruff handles linting and formatting; pytest runs the tests.

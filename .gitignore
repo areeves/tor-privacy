@@ -1,0 +1,22 @@
+# Secrets: onion service keys, client auth, age identities
+*.auth
+*.auth_private
+authorized_clients/
+hs_ed25519_secret_key
+hs_ed25519_public_key
+hidden_service/
+*.key
+*.agekey
+.env
+.env.*
+
+# Runtime data
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
