@@ -38,16 +38,15 @@ jobs:
         run: |
           if output=$(docker compose run --rm --no-deps tor 2>&1); then exit 1; fi
           grep -q "no authorized clients" <<<"$output"
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.11.32"
-      - run: uv sync --locked
-      - name: Add, list and revoke clients
+      - run: docker compose run --rm --build test
+      - name: Add, list and revoke clients while Tor runs
         run: |
-          uv run python scripts/client_auth.py add ci
-          uv run python scripts/client_auth.py add second
-          uv run python scripts/client_auth.py revoke second
-          test "$(uv run python scripts/client_auth.py list)" = "ci"
+          docker compose run --rm keys add ci
+          docker compose up -d
+          docker compose run --rm keys add second
+          docker compose run --rm keys revoke second
+          test "$(docker compose run --rm -T keys list)" = "ci"
+          docker compose restart tor
       - name: Tor container can reach the app
         run: |
           for _ in $(seq 30); do

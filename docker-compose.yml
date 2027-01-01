@@ -2,6 +2,7 @@
 services:
   tor:
     build: ./tor
+    image: tor-privacy-tor
     restart: unless-stopped
     volumes:
       - tor-data:/var/lib/tor
@@ -12,14 +13,27 @@ services:
     depends_on:
       - app
 
-  # One-off key management (scripts/client_auth.py). No network: it only edits files in the volume,
+  # One-off key management. No network: it only edits files in the volume,
   # and can run while tor holds its fixed address.
   keys:
     build: ./tor
+    image: tor-privacy-tor
+    profiles: [tools]
+    network_mode: none
+    entrypoint: ["client-auth"]
+    command: []
+    volumes:
+      - tor-data:/var/lib/tor
+
+  # Lint and tests: docker compose run --rm --build test
+  test:
+    build:
+      context: .
+      dockerfile: tests/Dockerfile
     profiles: [tools]
     network_mode: none
     volumes:
-      - tor-data:/var/lib/tor
+      - .:/src:ro
 
   app:
     build:

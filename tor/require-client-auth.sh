@@ -18,7 +18,7 @@ done
 
 if [ "$valid" -eq 0 ]; then
     echo "Refusing to start: no authorized clients in $dir." >&2
-    echo "Add one with: uv run python scripts/client_auth.py add <name>" >&2
+    echo "Add one with: docker compose run --rm keys add <name>" >&2
     exit 1
 fi
 

@@ -21,39 +21,34 @@ A hardened Tor v3 onion service, then an encrypted file dead-drop that runs on i
 | `service/` | FastAPI backend |
 | `client/` | CLI client |
 | `tor/` | Tor configuration |
-| `scripts/` | Client keys and monitoring |
+| `scripts/` | Monitoring |
 | `tests/` | Tests |
 
 ## Development
 
-Requires [uv](https://docs.astral.sh/uv/).
+Lint and tests run in a container:
 
 ```sh
-uv sync --locked
-uv run ruff check .
-uv run ruff format --check .
-uv run pytest
-uv build
+docker compose run --rm --build test
 ```
 
 ## How to run
 
-Requires Docker with Compose and [uv](https://docs.astral.sh/uv/). The full guide comes in
-Milestone 1.5.
+Requires only Docker with Compose. The full guide comes in Milestone 1.5.
 
-Tor will not start until at least one client is authorized, so add one first. This builds and
-starts the stack too:
+Tor will not start until at least one client is authorized, so add one first:
 
 ```sh
-uv run python scripts/client_auth.py add alice
-docker compose logs -f tor    # wait for "Bootstrapped 100%"
+docker compose build
+docker compose run --rm keys add alice    # prints alice's private key once
+docker compose up -d
+docker compose logs -f tor                # wait for "Bootstrapped 100%"
 docker compose exec tor cat /var/lib/tor/onion_service/hostname
 ```
 
 Open `http://<that address>` in Tor Browser (use `http`, not `https`). When it asks for the private
-key, paste the last field of `~/.config/tor-privacy/client_auth/alice.auth_private` (the part after
-`x25519:`). You should see `Hello from the onion service.` A new address can take a few minutes to
-become reachable.
+key, paste the one printed by `add`. You should see `Hello from the onion service.` A new address
+can take a few minutes to become reachable.
 
 `docker compose down` stops the stack and keeps the address and clients. `docker compose down -v`
 deletes both, and you then need to add clients again.
@@ -61,20 +56,20 @@ deletes both, and you then need to add clients again.
 ## Client keys
 
 ```sh
-uv run python scripts/client_auth.py add <name>      # new key pair; restarts Tor
-uv run python scripts/client_auth.py list
-uv run python scripts/client_auth.py revoke <name>   # restarts Tor
+docker compose run --rm keys add <name>
+docker compose run --rm keys list
+docker compose run --rm keys revoke <name>
+docker compose restart tor                 # required after add or revoke
 ```
 
-- **Generation:** an x25519 key pair is made on the host. Only the public key goes into the Tor
-  volume. The private key is written once, with mode 0600, and cannot be recovered from the service.
-- **Distribution:** `add` generates the private key on the service host. Give the `.auth_private`
-  file to its user over an end-to-end encrypted channel or removable media, then delete your copy.
-  Use one key per person or device.
-- **Using it:** paste the key into Tor Browser, or put the file in the directory named by
-  `ClientOnionAuthDir` in a client Tor's `torrc`.
-- **Revocation:** `revoke` removes the public key and restarts Tor. Revoking the last client stops
-  Tor.
+- **Generation:** an x25519 key pair is made in a container with no network. Only the public key is
+  stored. The private key is printed once and cannot be recovered; clear your terminal afterwards.
+- **Distribution:** send the key over an end-to-end encrypted channel. Use one key per person or
+  device.
+- **Using it:** paste the key into Tor Browser, or save the `.auth_private` line (printed once Tor
+  has an address) in the directory named by `ClientOnionAuthDir` in a client Tor's `torrc`.
+- **Revocation:** `revoke`, then restart Tor. A revoked client keeps access until the restart. With
+  no clients left, Tor refuses to start.
 - **Rotation:** add a new client name, move the user to it, then revoke the old one.
 
 ## Verify that other clients are refused

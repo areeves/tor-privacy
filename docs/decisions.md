@@ -136,3 +136,9 @@ Milestone 1.1 says the backend listens only on localhost. Tor and the app run in
 
 - Alternative considered: a Unix socket shared with Tor, which would leave the app with no network at all. Not chosen for now.
 - Residual risk: processes on the Docker host can reach the app directly (see the infrastructure threat model).
+
+## 12. Host Requirements
+
+**Status:** Decided 2027-01-01: **everything runs in containers; the host needs only Docker commands**
+
+Running, key management, lint and tests are all `docker compose` commands. Nothing needs Python or uv on the host. This applies to later milestones too, including the CLI client. Containers do not get the Docker socket.
