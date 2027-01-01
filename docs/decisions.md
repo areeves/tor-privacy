@@ -127,3 +127,12 @@ Must be treated as first-class deliverables, not afterthoughts.
 - Python 3.14 rather than the newer 3.15.
 - Direct dependencies are pinned in `pyproject.toml`; `uv.lock` pins the full dependency set.
 - ruff handles linting and formatting; pytest runs the tests.
+
+## 11. How the App Listens
+
+**Status:** Decided 2027-01-01: **a fixed address on an internal Docker network**
+
+Milestone 1.1 says the backend listens only on localhost. Tor and the app run in separate containers, so the app binds to one fixed address on an internal network with no published ports.
+
+- Alternative considered: a Unix socket shared with Tor, which would leave the app with no network at all. Not chosen for now.
+- Residual risk: processes on the Docker host can reach the app directly (see the infrastructure threat model).
