@@ -1,22 +1,14 @@
-import json
-import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).parents[1]
 
 
 @pytest.fixture(scope="module")
 def config():
-    docker = shutil.which("docker")
-    if docker is None:
-        pytest.skip("docker is not installed")
-    output = subprocess.check_output(  # noqa: S603
-        [docker, "compose", "config", "--format", "json"], cwd=ROOT
-    )
-    return json.loads(output)
+    return yaml.safe_load((ROOT / "docker-compose.yml").read_text())
 
 
 def test_no_published_ports(config):
@@ -33,3 +25,8 @@ def test_torrc_targets_the_app_address(config):
     address = app["networks"]["backend"]["ipv4_address"]
     target = f"HiddenServicePort 80 {address}:{app['environment']['SERVICE_PORT']}"
     assert target in (ROOT / "tor" / "torrc.example").read_text().splitlines()
+
+
+def test_tool_containers_have_no_network(config):
+    for name in ("keys", "test"):
+        assert config["services"][name]["network_mode"] == "none"

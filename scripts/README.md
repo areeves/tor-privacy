@@ -1,3 +1,3 @@
 # Scripts
 
-Client auth generation (Milestone 1.2) and Stem status scripts (Milestone 1.4) go here.
+Stem status scripts (Milestone 1.4) go here. Client key management is in `tor/client-auth.sh`.

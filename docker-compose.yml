@@ -2,6 +2,7 @@
 services:
   tor:
     build: ./tor
+    image: tor-privacy-tor
     restart: unless-stopped
     volumes:
       - tor-data:/var/lib/tor
@@ -11,6 +12,28 @@ services:
         ipv4_address: 172.30.57.2
     depends_on:
       - app
+
+  # One-off key management. No network: it only edits files in the volume,
+  # and can run while tor holds its fixed address.
+  keys:
+    build: ./tor
+    image: tor-privacy-tor
+    profiles: [tools]
+    network_mode: none
+    entrypoint: ["client-auth"]
+    command: []
+    volumes:
+      - tor-data:/var/lib/tor
+
+  # Lint and tests: docker compose run --rm --build test
+  test:
+    build:
+      context: .
+      dockerfile: tests/Dockerfile
+    profiles: [tools]
+    network_mode: none
+    volumes:
+      - .:/src:ro
 
   app:
     build:

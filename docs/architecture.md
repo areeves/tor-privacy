@@ -1,7 +1,7 @@
 # Architecture
 
-Planned design. As of Milestone 1.1, the two Tor processes, the internal network and a static
-FastAPI page exist. Client authorization, the CLI client and storage do not.
+Planned design. As of Milestone 1.2, the two Tor processes, client authorization, the internal network
+and a static FastAPI page exist. The CLI client and storage do not.
 
 The app is attached only to an internal network, with no published ports and no route out. Only the
 Tor container also has outbound access.
