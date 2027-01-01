@@ -8,7 +8,7 @@ WORKDIR /src
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY service/ service/
 COPY client/ client/
-RUN uv sync --locked --no-dev --no-editable
+RUN uv sync --locked --no-default-groups --no-editable
 
 FROM python:3.14-slim-trixie
 COPY --from=build /opt/venv /opt/venv

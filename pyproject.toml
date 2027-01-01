@@ -17,6 +17,13 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.8",
 ]
+# Host-side scripts; not installed in the app image.
+ops = [
+    "cryptography==51.0.1",
+]
+
+[tool.uv]
+default-groups = ["dev", "ops"]
 
 [build-system]
 requires = ["hatchling==1.33.0"]

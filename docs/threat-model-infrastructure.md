@@ -4,7 +4,14 @@ Draft. Completed by the end of Phase 1.
 
 ## Known residual risks
 
-- Until Milestone 1.2 there is no client authorization: anyone with the address can connect.
+- Client private keys are generated on the service host and stored unencrypted. Anyone who can read
+  one, on the host or wherever it was copied, can connect until it is revoked.
+- Client authorization identifies a key, not a person. A shared key cannot be revoked for one user.
+- Client names are stored as file names in the Tor volume, so host access reveals them. Use
+  pseudonyms.
+- The startup check covers Tor starts made through the container's default command. Editing the
+  volume or overriding the command bypasses it.
+- Revoking a client needs a Tor restart, which interrupts every client.
 - Processes on the Docker host can reach the app directly over the internal bridge, bypassing Tor.
 - The onion service key is stored unencrypted in the `tor-data` volume. Host root, or anyone who
   can control Docker, can copy it and impersonate the service.

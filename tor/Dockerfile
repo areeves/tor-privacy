@@ -21,6 +21,7 @@ RUN set -eu; \
     install -d -m 0700 -o debian-tor -g debian-tor /var/lib/tor
 
 COPY torrc.example /etc/tor/torrc
+COPY --chmod=0755 require-client-auth.sh /usr/local/bin/require-client-auth
 
 USER debian-tor
-CMD ["tor", "--defaults-torrc", "/dev/null", "-f", "/etc/tor/torrc"]
+CMD ["require-client-auth", "tor", "--defaults-torrc", "/dev/null", "-f", "/etc/tor/torrc"]
