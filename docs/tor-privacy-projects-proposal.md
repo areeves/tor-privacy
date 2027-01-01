@@ -55,98 +55,7 @@ Project 4 will treat the onion service from Project 2 as a stable platform. Wher
 
 ## 3. Decisions That Must Be Made
 
-The following decisions should be resolved (or at least explicitly recorded with rationale) before or during early milestones. Each includes pros, cons, and a recommended default for a portfolio-focused effort.
-
-### 3.1 Language / Runtime for the Application Backend
-
-| Option | Pros | Cons | Recommendation |
-|--------|------|------|----------------|
-| **Python (FastAPI or Flask)** | Fast development, excellent Stem integration, rich ecosystem, easy for most reviewers to read | Weaker default concurrency & memory safety; packaging can be messier | Strong default if speed of iteration is prioritized |
-| **Go** | Excellent concurrency, static binary, strong standard library, good crypto primitives, easy deployment | Slightly steeper learning curve for some; less “batteries-included” web framework than FastAPI | Preferred if demonstrating production-oriented engineering |
-| **Rust (Axum / Actix)** | Memory safety, performance, strong crypto ecosystem | Highest development friction; longer time-to-working-prototype | Only if already proficient or wanting to showcase Rust |
-
-**Recommendation:** Start with **Go** for the backend (clean deployment story + good crypto) or **Python + FastAPI** if maximizing iteration speed. The control-plane / monitoring scripts can stay in Python + Stem regardless of backend language.
-
-### 3.2 Primary Application Variant for Project 4
-
-| Option | Pros | Cons | Recommendation |
-|--------|------|------|----------------|
-| **Encrypted File Dead-Drop** | Clear data flow, easy to demonstrate E2E encryption + expiration + secure delete, tangible artifacts | Slightly more storage & cleanup logic | **Preferred** – more concrete for a portfolio |
-| **Ephemeral Messaging** | Simpler data model, classic privacy pattern | Harder to make “impressive” without a polished client; easier to under-scope | Good alternative or stretch goal |
-| **Hybrid (messages + small files)** | More complete | Scope creep risk | Avoid for first version |
-
-**Recommendation:** Implement the **encrypted file dead-drop** as the primary Project 4 deliverable. Messaging can be added later as a stretch goal if time allows.
-
-### 3.3 Client Authorization Strategy (Onion Service)
-
-| Option | Pros | Cons | Recommendation |
-|--------|------|------|----------------|
-| **TOR v3 Client Authorization** (HiddenServiceExportCircuitID / authorized clients) | Service is invisible to unauthorized clients; strongest network-level protection | Key distribution & rotation must be handled carefully; slightly more complex setup | **Strongly preferred** |
-| **Application-level authentication only** | Simpler TOR configuration | Service still appears in the network; relies entirely on app auth | Acceptable as defense-in-depth only |
-| **Both** | Defense in depth | More moving parts | Ideal end state |
-
-**Recommendation:** Implement **TOR v3 client authorization** as the primary gate. Add lightweight application-level auth as defense-in-depth.
-
-### 3.4 Encryption Library / Format (Project 4)
-
-| Option | Pros | Cons | Recommendation |
-|--------|------|------|----------------|
-| **age** | Modern, simple, excellent UX, audited design, easy to use from CLI and libraries | Newer than some alternatives | **Preferred** for simplicity and clarity |
-| **libsodium (secretbox / crypto_box)** | Battle-tested, widely available, flexible | More API surface; easier to misuse | Good if already familiar |
-| **OpenPGP / GPG** | Ubiquitous | Complex, older design, larger attack surface | Avoid for this project |
-| **Custom scheme** | Full control | Almost always a mistake | Do not do this |
-
-**Recommendation:** Use **age** (or a well-maintained age library binding). Document the exact encryption parameters and key-handling rules.
-
-### 3.5 Deployment Model
-
-| Option | Pros | Cons | Recommendation |
-|--------|------|------|----------------|
-| **Docker Compose (TOR + app)** | Highly reproducible, easy for reviewers, isolates TOR and application | Slightly more moving parts than bare metal | **Strongly preferred** for portfolio |
-| **systemd units on a VPS / local machine** | Closer to “real” operations | Harder for others to reproduce; environment-specific | Secondary / stretch |
-| **Bare TOR + process manager** | Minimal | Poor reproducibility | Avoid as primary |
-
-**Recommendation:** Make **Docker Compose** the primary, documented way to run the system. Optionally provide systemd unit examples as an appendix.
-
-### 3.6 Storage & Expiration Strategy (Project 4)
-
-| Option | Pros | Cons | Recommendation |
-|--------|------|------|----------------|
-| **Filesystem + periodic cleanup job** | Simple, easy to reason about, straightforward secure delete | Requires careful permissioning and cleanup reliability | Good default |
-| **SQLite (or similar) with TTL** | Queryable, transactional | Harder to guarantee secure deletion of free space; more complex | Acceptable if metadata needs are higher |
-| **In-memory only** | Maximal ephemerality | Lost on restart; limited practicality | Only for pure messaging demos |
-
-**Recommendation:** Start with **filesystem storage + explicit expiration + secure deletion** (overwrite + unlink). Keep the data model extremely simple (random ID → ciphertext + expiry metadata).
-
-### 3.7 Client Interface
-
-| Option | Pros | Cons | Recommendation |
-|--------|------|------|----------------|
-| **CLI client** | Easy to force TOR (SOCKS), clear demonstration, scriptable, low attack surface | Less “polished” visually | **Preferred** for first version |
-| **Minimal web UI** | More impressive demo | Must carefully force TOR or warn about clearnet use; larger surface | Stretch goal |
-| **Both** | Best of both worlds | Extra work | Ideal later state |
-
-**Recommendation:** Ship a solid **CLI client** that always uses the TOR SOCKS proxy. A minimal web UI can be a stretch goal.
-
-### 3.8 Monitoring & Observability
-
-| Option | Pros | Cons | Recommendation |
-|--------|------|------|----------------|
-| **Stem-based scripts + structured logs** | Directly exercises TOR control port; lightweight | Limited historical data | Minimum viable |
-| **Prometheus exporter + simple dashboard** | More “production-like” | Additional components | Nice-to-have |
-| **No monitoring** | Fastest | Weakens the operational story | Avoid |
-
-**Recommendation:** Implement at least **Stem-based health / status scripts** and structured logging. Prometheus is optional.
-
-### 3.9 Scope of Documentation & Threat Modeling
-
-Must be treated as first-class deliverables, not afterthoughts.
-
-- Infrastructure threat model (Project 2)
-- Application threat model (Project 4)
-- Explicit residual risks
-- How to rotate keys / revoke clients
-- How to run and verify the system
+Tracked in [decisions.md](decisions.md).
 
 ---
 
@@ -155,7 +64,7 @@ Must be treated as first-class deliverables, not afterthoughts.
 ### Phase 0 – Project Setup & Decision Lock (1–2 days)
 
 - Create repository with clear structure and LICENSE (recommend MIT or Apache-2.0 for portfolio code).
-- Record all decisions from Section 3 in a `DECISIONS.md` (or in this document).
+- Record all decisions in [`decisions.md`](decisions.md).
 - Choose and pin language/runtime, encryption library, and deployment approach.
 - Set up basic CI (lint, test, build) skeleton.
 - Write initial README outline and architecture diagram placeholder.
@@ -276,9 +185,9 @@ A reviewer can start the full stack, use the CLI client over TOR to upload an en
 ```
 tor-privacy-projects/
 ├── README.md
-├── DECISIONS.md
 ├── LICENSE
 ├── docs/
+│   ├── decisions.md
 │   ├── architecture.md
 │   ├── threat-model-infrastructure.md
 │   ├── threat-model-application.md
@@ -298,7 +207,7 @@ tor-privacy-projects/
 └── tests/
 ```
 
-Exact layout will depend on the language chosen in Decision 3.1.
+Exact layout will depend on the language chosen in Decision 1 in `decisions.md`.
 
 ---
 
@@ -331,8 +240,8 @@ The projects are successful when:
 
 ## 8. Next Actions
 
-1. Review and lock the decisions in Section 3 (especially language, application variant, encryption library, and deployment model).
-2. Create the repository skeleton and `DECISIONS.md`.
+1. Review and lock the decisions in [decisions.md](decisions.md) (especially language, application variant, encryption library, and deployment model).
+2. Create the repository skeleton.
 3. Begin Phase 1 / Milestone 1.1 (minimal working onion service).
 
 Once the major decisions are confirmed, the milestone list above can be turned into GitHub issues or a project board for tracking.
