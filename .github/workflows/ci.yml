@@ -36,7 +36,8 @@ jobs:
       - run: docker compose run --rm --no-deps tor tor --defaults-torrc /dev/null -f /etc/tor/torrc --verify-config
       - name: Tor refuses to start without an authorized client
         run: |
-          if docker compose run --rm --no-deps tor; then exit 1; fi
+          if output=$(docker compose run --rm --no-deps tor 2>&1); then exit 1; fi
+          grep -q "no authorized clients" <<<"$output"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.11.32"

@@ -46,10 +46,8 @@ def compose(*args: str, stdin: str | None = None) -> str:
 
 
 def in_volume(script: str, *args: str, stdin: str | None = None) -> str:
-    """Run a shell snippet against the Tor volume, whether or not Tor is running."""
-    return compose(
-        "run", "--rm", "--no-deps", "-T", "tor", "sh", "-c", script, "sh", *args, stdin=stdin
-    )
+    """Run a shell snippet against the Tor volume in the networkless `keys` container."""
+    return compose("run", "--rm", "-T", "keys", "sh", "-c", script, "sh", *args, stdin=stdin)
 
 
 def restart_tor() -> None:

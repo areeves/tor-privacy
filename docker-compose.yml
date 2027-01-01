@@ -12,6 +12,15 @@ services:
     depends_on:
       - app
 
+  # One-off key management (scripts/client_auth.py). No network: it only edits files in the volume,
+  # and can run while tor holds its fixed address.
+  keys:
+    build: ./tor
+    profiles: [tools]
+    network_mode: none
+    volumes:
+      - tor-data:/var/lib/tor
+
   app:
     build:
       context: .
