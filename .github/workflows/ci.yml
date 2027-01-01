@@ -24,3 +24,25 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest
       - run: uv build
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose build
+      - run: docker compose run --rm --no-deps tor tor --defaults-torrc /dev/null -f /etc/tor/torrc --verify-config
+      - run: docker compose up -d
+      - name: Tor container can reach the app
+        run: |
+          for _ in $(seq 30); do
+            if docker compose exec -T tor bash -c \
+              'exec 3<>/dev/tcp/172.30.57.3/8000 && printf "GET / HTTP/1.0\r\n\r\n" >&3 && grep -q "Hello from" <&3'
+            then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - run: docker compose logs
+        if: always()

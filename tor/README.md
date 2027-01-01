@@ -1,3 +1,6 @@
 # Tor configuration
 
-`torrc.example` arrives in Milestone 1.1. Never commit onion service keys or client auth files.
+- `Dockerfile` installs Tor from the Tor Project's Debian repository.
+- `torrc.example` is copied into the image as the live configuration.
+
+Onion service keys live in the `tor-data` volume. Never commit them or client auth files.

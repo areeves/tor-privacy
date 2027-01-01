@@ -4,7 +4,8 @@ A hardened Tor v3 onion service, then an encrypted file dead-drop that runs on i
 
 **For education and personal use only.**
 
-> Status: Phase 0 (setup). Nothing is deployable yet.
+> Status: Milestone 1.1 (minimal onion service). **No client authorization yet:** anyone who has
+> the `.onion` address can connect.
 
 ## Documentation
 
@@ -38,7 +39,19 @@ uv build
 
 ## How to run
 
-Added in Milestone 1.5.
+Requires Docker with Compose. The full guide comes in Milestone 1.5.
+
+```sh
+docker compose up -d --build
+docker compose logs -f tor    # wait for "Bootstrapped 100%"
+docker compose exec tor cat /var/lib/tor/onion_service/hostname
+```
+
+Open `http://<that address>` in Tor Browser (use `http`, not `https`). You should see
+`Hello from the onion service.` A new address can take a few minutes to become reachable.
+
+`docker compose down` stops the stack and keeps the address. `docker compose down -v` deletes the
+onion keys, and the next start creates a new address.
 
 ## License
 
