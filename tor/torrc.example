@@ -1,0 +1,13 @@
+# Used as-is by docker-compose.yml. Contains no secrets.
+
+# This Tor only serves the onion service; it is not a client proxy.
+SocksPort 0
+
+DataDirectory /var/lib/tor
+Log notice stdout
+
+# Keys and the .onion hostname are created here on first start. Never commit them.
+HiddenServiceDir /var/lib/tor/onion_service/
+HiddenServiceVersion 3
+# Onion port 80 -> the app's fixed address on the internal Docker network.
+HiddenServicePort 80 172.30.57.3:8000

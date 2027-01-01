@@ -1,0 +1,36 @@
+# No `ports:` anywhere: the app is reachable from outside only through Tor.
+services:
+  tor:
+    build: ./tor
+    restart: unless-stopped
+    volumes:
+      - tor-data:/var/lib/tor
+    networks:
+      egress:
+      backend:
+        ipv4_address: 172.30.57.2
+    depends_on:
+      - app
+
+  app:
+    build:
+      context: .
+      dockerfile: service/Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVICE_HOST: 172.30.57.3
+      SERVICE_PORT: "8000"
+    networks:
+      backend:
+        ipv4_address: 172.30.57.3
+
+networks:
+  egress:
+  backend:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.57.0/24
+
+volumes:
+  tor-data:
